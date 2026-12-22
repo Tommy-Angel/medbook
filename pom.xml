@@ -23,6 +23,8 @@
         <jacoco.version>0.8.12</jacoco.version>
         <checkstyle.plugin.version>3.5.0</checkstyle.plugin.version>
         <jacoco.minimum>0.70</jacoco.minimum>
+        <!-- 1.19.x ne parle pas a Docker Engine 29 (API min 1.40) -->
+        <testcontainers.version>1.21.4</testcontainers.version>
     </properties>
 
     <dependencies>
