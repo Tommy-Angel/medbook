@@ -21,6 +21,12 @@ server:
   port: 8080
   shutdown: graceful
 
+medbook:
+  horaires:
+    ouverture: "08:00"
+    fermeture: "18:00"
+    jours-fermes: SUNDAY
+
 management:
   endpoints:
     web:
