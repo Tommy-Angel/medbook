@@ -4,7 +4,7 @@ API REST de gestion des rendez-vous médicaux (Projet 5, module DevOps, Info5 UP
 
 MedBook gère les spécialités, les médecins, les patients et les rendez-vous. L'API refuse les doubles réservations (côté médecin et côté patient), les créneaux hors horaires d'ouverture et les dates passées. Toute la chaîne est automatisée : tests unitaires, tests d'intégration sur un vrai PostgreSQL, collection Newman, image Docker scannée par Trivy, déploiement Docker Compose puis Minikube.
 
-**Groupe 1 :** Bourass Ahmed, Lekbach Sohaib, Tarchoun Sami, Namir Adam, EL-Hamdaoui Reda
+**Groupe 1 :** Bourass Ahmed, Lekbach Sohaib, Tarchoun Sami, Namir Adam, HIMMI Mohamed
 
 ## Stack
 
