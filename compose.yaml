@@ -37,6 +37,25 @@ services:
       - medbook-net
     restart: unless-stopped
 
+  # supervision (optionnel) : docker compose --profile monitoring up -d
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    profiles: ["monitoring"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - medbook-net
+
+  grafana:
+    image: grafana/grafana:11.2.2
+    profiles: ["monitoring"]
+    ports:
+      - "3000:3000"
+    networks:
+      - medbook-net
+
 volumes:
   medbook-data:
 
