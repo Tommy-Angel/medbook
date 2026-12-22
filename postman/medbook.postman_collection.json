@@ -1,0 +1,779 @@
+{
+  "info": {
+    "_postman_id": "7acfa187-ec6c-43a9-b065-c2ea916e4c9d",
+    "name": "MedBook API",
+    "description": "Scenario complet : creation, lecture, mise a jour, recherche, suppression.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "actuator",
+            "health"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"API UP\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().status).to.eql(\"UP\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Creer specialite",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/specialites",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "specialites"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"{{specCode}}\",\n  \"libelle\": \"Specialite Newman\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// code aleatoire pour pouvoir relancer la collection plusieurs fois",
+              "var lettres = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\";",
+              "var code = \"NW\";",
+              "for (var i = 0; i < 6; i++) { code += lettres.charAt(Math.floor(Math.random() * lettres.length)); }",
+              "pm.collectionVariables.set(\"specCode\", code);",
+              "pm.collectionVariables.set(\"run\", Date.now().toString().slice(-7));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201 Created\", function () { pm.response.to.have.status(201); });",
+              "var body = pm.response.json();",
+              "pm.test(\"code en majuscules\", function () { pm.expect(body.code).to.eql(pm.collectionVariables.get(\"specCode\")); });",
+              "pm.collectionVariables.set(\"specialiteId\", body.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Creer medecin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/medecins",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "medecins"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Alaoui\",\n  \"prenom\": \"Karim\",\n  \"email\": \"dr.{{run}}@medbook.ma\",\n  \"telephone\": \"0612345678\",\n  \"specialiteId\": {{specialiteId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201 Created\", function () { pm.response.to.have.status(201); });",
+              "var body = pm.response.json();",
+              "pm.test(\"specialite rattachee\", function () { pm.expect(String(body.specialite.id)).to.eql(String(pm.collectionVariables.get(\"specialiteId\"))); });",
+              "pm.collectionVariables.set(\"medecinId\", body.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Creer patient",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/patients",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "patients"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Bennani\",\n  \"prenom\": \"Salma\",\n  \"cin\": \"NW{{run}}\",\n  \"email\": \"patient.{{run}}@mail.com\",\n  \"telephone\": \"0698765432\",\n  \"dateNaissance\": \"1998-04-12\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201 Created\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"patientId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Patient invalide (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/patients",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "patients"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"\",\n  \"prenom\": \"Ali\",\n  \"cin\": \"12\",\n  \"email\": \"faux\",\n  \"dateNaissance\": \"2999-01-01\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"erreurs par champ\", function () {",
+              "    var d = pm.response.json().details;",
+              "    pm.expect(d).to.have.property(\"nom\");",
+              "    pm.expect(d).to.have.property(\"email\");",
+              "    pm.expect(d).to.have.property(\"cin\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Reserver rendez-vous",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/rendez-vous",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "rendez-vous"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"medecinId\": {{medecinId}},\n  \"patientId\": {{patientId}},\n  \"dateHeure\": \"2031-03-03T09:00:00\",\n  \"dureeMinutes\": 30,\n  \"motif\": \"Douleur thoracique\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201 Created\", function () { pm.response.to.have.status(201); });",
+              "var body = pm.response.json();",
+              "pm.test(\"statut PLANIFIE\", function () { pm.expect(body.statut).to.eql(\"PLANIFIE\"); });",
+              "pm.test(\"fin calculee\", function () { pm.expect(body.fin).to.include(\"2031-03-03T09:30\"); });",
+              "pm.collectionVariables.set(\"rdvId\", body.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Lire rendez-vous",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/rendez-vous/{{rdvId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "rendez-vous",
+            "{{rdvId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"bon patient\", function () { pm.expect(String(pm.response.json().patientId)).to.eql(String(pm.collectionVariables.get(\"patientId\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Double reservation (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/rendez-vous",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "rendez-vous"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"medecinId\": {{medecinId}},\n  \"patientId\": {{patientId}},\n  \"dateHeure\": \"2031-03-03T09:15:00\",\n  \"dureeMinutes\": 30\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"409 Conflict\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"message explicite\", function () { pm.expect(pm.response.json().message).to.include(\"09:00\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Hors horaires (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/rendez-vous",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "rendez-vous"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"medecinId\": {{medecinId}},\n  \"patientId\": {{patientId}},\n  \"dateHeure\": \"2031-03-03T19:00:00\",\n  \"dureeMinutes\": 30\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Reporter rendez-vous",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/rendez-vous/{{rdvId}}/report",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "rendez-vous",
+            "{{rdvId}}",
+            "report"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nouvelleDateHeure\": \"2031-03-03T10:30:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"nouvelle heure\", function () { pm.expect(pm.response.json().dateHeure).to.include(\"10:30\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Rechercher par specialite et date",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/rendez-vous?specialite={{specCode}}&date=2031-03-03",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "rendez-vous"
+          ],
+          "query": [
+            {
+              "key": "specialite",
+              "value": "{{specCode}}"
+            },
+            {
+              "key": "date",
+              "value": "2031-03-03"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"un seul resultat\", function () { pm.expect(pm.response.json().length).to.eql(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Planning du medecin",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/medecins/{{medecinId}}/planning?date=2031-03-03",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "medecins",
+            "{{medecinId}}",
+            "planning"
+          ],
+          "query": [
+            {
+              "key": "date",
+              "value": "2031-03-03"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"1 rendez-vous\", function () { pm.expect(pm.response.json().nombreRendezVous).to.eql(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Annuler rendez-vous",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/rendez-vous/{{rdvId}}/annulation",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "rendez-vous",
+            "{{rdvId}}",
+            "annulation"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"motif\": \"Patient indisponible\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"statut ANNULE\", function () { pm.expect(pm.response.json().statut).to.eql(\"ANNULE\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Supprimer rendez-vous",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/rendez-vous/{{rdvId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "rendez-vous",
+            "{{rdvId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"204 No Content\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Rendez-vous supprime (404)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/rendez-vous/{{rdvId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "rendez-vous",
+            "{{rdvId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404 Not Found\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - Supprimer patient",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/patients/{{patientId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "patients",
+            "{{patientId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"204 No Content\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - Supprimer medecin",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/medecins/{{medecinId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "medecins",
+            "{{medecinId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"204 No Content\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 - Supprimer specialite",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/specialites/{{specialiteId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "specialites",
+            "{{specialiteId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"204 No Content\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "specCode",
+      "value": ""
+    },
+    {
+      "key": "run",
+      "value": ""
+    },
+    {
+      "key": "specialiteId",
+      "value": ""
+    },
+    {
+      "key": "medecinId",
+      "value": ""
+    },
+    {
+      "key": "patientId",
+      "value": ""
+    },
+    {
+      "key": "rdvId",
+      "value": ""
+    }
+  ]
+}
