@@ -25,8 +25,8 @@
         <jacoco.minimum>0.70</jacoco.minimum>
         <!-- 1.19.x ne parle pas a Docker Engine 29 (API min 1.40) -->
         <testcontainers.version>1.21.4</testcontainers.version>
-        <!-- CVE Tomcat critiques remontees par Trivy (CVE-2025-24813, CVE-2026-*) : corrigees en 10.1.58 -->
-        <tomcat.version>10.1.58</tomcat.version>
+        <!-- CVE Tomcat critiques remontees par Trivy (CVE-2025-24813, CVE-2026-*) : corrigees a partir de 10.1.58, derniere 10.1.x : 10.1.63 -->
+        <tomcat.version>10.1.63</tomcat.version>
     </properties>
 
     <dependencies>
