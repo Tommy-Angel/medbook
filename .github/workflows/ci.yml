@@ -1,0 +1,38 @@
+name: CI/CD MedBook
+
+on:
+  push:
+    branches: [main, develop, "feature/**", "fix/**"]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  JAVA_VERSION: "21"
+  IMAGE: ${{ secrets.DOCKERHUB_USERNAME || 'medbook' }}/medbook-api
+
+jobs:
+  unit-tests:
+    name: Build + tests unitaires + JaCoCo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      # validate (checkstyle) -> compile -> test (JUnit/Mockito) -> jacoco:report + jacoco:check (70 %)
+      - name: mvn test
+        run: mvn -B clean test
+      - name: Rapport JaCoCo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
+      - name: Rapports surefire
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/

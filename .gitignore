@@ -1,0 +1,23 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Secrets : jamais de mots de passe dans le depot
+.env
+*.env
+!.env.example
+secret-local.yaml
+
+# OS / divers
+.DS_Store
+Thumbs.db
+*.log
+newman/
