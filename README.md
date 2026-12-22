@@ -154,8 +154,8 @@ Supervision : `docker compose --profile monitoring up -d`, Prometheus sur :9090 
 
 ```bash
 minikube start --cpus=2 --memory=4096
-eval $(minikube docker-env)            # PowerShell : & minikube -p minikube docker-env --shell powershell | Invoke-Expression
 docker build -t medbook-api:v1 .
+minikube image load medbook-api:v1     # minikube recent = containerd, docker-env ne marche plus
 
 kubectl apply -f kubernetes/namespace.yaml
 kubectl apply -f kubernetes/
@@ -177,7 +177,7 @@ Démos :
 ```bash
 kubectl -n medbook-ns scale deployment medbook-api --replicas=3
 kubectl -n medbook-ns delete pod postgres-0          # les donnees restent grace au PVC
-docker build -t medbook-api:v2 .
+docker build -t medbook-api:v2 . && minikube image load medbook-api:v2
 kubectl -n medbook-ns set image deployment/medbook-api api=medbook-api:v2
 kubectl -n medbook-ns rollout status deployment/medbook-api
 kubectl -n medbook-ns rollout undo deployment/medbook-api
@@ -191,9 +191,9 @@ Base64 n'est pas du chiffrement : n'importe qui avec `kubectl get secret -o yaml
 
 1. `unit-tests` : `mvn clean test`, Checkstyle, JUnit, JaCoCo (échec sous 70 %)
 2. `integration-tests` : tests `*IT` avec Testcontainers
-3. `docker` : build, scan Trivy (bloque sur CRITICAL), push Docker Hub sur `main` et `develop`
+3. `docker` : build, scan Trivy (bloque sur CRITICAL, exceptions justifiees dans `.trivyignore`), push Docker Hub sur `main` et `develop`
 4. `compose-smoke` : `docker compose up`, attente du health, collection Newman
-5. `k8s-smoke` : Minikube dans le runner, `kubectl apply`, Newman contre le NodePort
+5. `k8s-smoke` : Minikube dans le runner, `minikube image load`, `kubectl apply`, Newman contre le NodePort
 
 Secrets GitHub à créer : `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`.
 

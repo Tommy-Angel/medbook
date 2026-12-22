@@ -34,7 +34,7 @@ Correction : liberer le port ou lancer avec `API_PORT=8081 docker compose up -d`
 Symptome : `kubectl -n medbook-ns get pods` affiche `ImagePullBackOff` sur `medbook-api`.
 Diagnostic : `kubectl -n medbook-ns describe pod <pod>` montre `Failed to pull image "medbook-api:v1"`.
 Cause : l'image a ete construite dans le Docker de Windows et non dans celui de Minikube.
-Correction : `eval $(minikube docker-env)` puis rebuild, ou `minikube image load medbook-api:v1`. `imagePullPolicy: IfNotPresent` evite d'aller chercher l'image sur Docker Hub.
+Correction : `minikube image load medbook-api:v1` (minikube 1.39 tourne sous containerd, `minikube docker-env` n'est plus fiable). `imagePullPolicy: IfNotPresent` evite d'aller chercher l'image sur Docker Hub.
 
 ## INC-4 : CrashLoopBackOff si le secret manque
 
@@ -47,3 +47,33 @@ Correction : `kubectl apply -f kubernetes/secret.yaml`.
 
 Symptome : le job `unit-tests` echoue avec `Rule violated for package ma.upf.info5.medbook.service: lines covered ratio is 0.6x, but expected minimum is 0.70`.
 Correction : ajouter les tests manquants avant de rouvrir la Pull Request. La regle JaCoCo bloque le merge.
+
+## Incidents reels rencontres pendant la mise en place de la CI
+
+### INC-6 : Testcontainers ne trouve pas Docker sur le runner
+
+Symptome (job `integration-tests`) :
+
+```
+UnixSocketClientProviderStrategy: failed with exception BadRequestException (Status 400:
+{"message":"client version 1.32 is too old. Minimum supported API version is 1.40"})
+```
+
+Cause : Spring Boot 3.3 embarque Testcontainers 1.19, qui parle une API Docker trop ancienne pour Docker Engine 29 installe sur les runners.
+Correction : `testcontainers.version` force a 1.21.4 dans le `pom.xml` et `api.version=1.44` dans `src/test/resources/docker-java.properties`.
+
+### INC-7 : Trivy bloque l'image (9 CVE CRITICAL)
+
+Symptome : le job `docker` echoue, Trivy liste 8 CVE critiques sur `tomcat-embed-core 10.1.31` (dont CVE-2025-24813) et une sur `spring-webmvc 6.1.14`.
+Correction : `tomcat.version` force a 10.1.63 (la 10.1.58 indiquee par Trivy n'existe pas sur Maven Central, premier essai en echec). La CVE spring-webmvc n'a de correctif qu'en Spring Framework 7 : elle est acceptee et justifiee dans `.trivyignore`.
+
+### INC-8 : Maven Central renvoie 429
+
+Symptome : `Could not transfer artifact ... status code: 429, reason phrase: Too Many Requests` apres plusieurs push en parallele.
+Correction : relance du job (`Re-run all jobs`). Le cache Maven de `setup-java` limite le probleme.
+
+### INC-9 : build de l'image impossible dans minikube
+
+Symptome : `failed to inspect pulled image moby/buildkit:buildx-stable-1: 404 page not found` apres `eval $(minikube docker-env)`.
+Cause : minikube 1.39 utilise containerd, `docker-env` est experimental avec ce runtime.
+Correction : construire sur le runner puis `minikube image load medbook-api:v1`.
