@@ -119,3 +119,38 @@ jobs:
       - name: Arret
         if: always()
         run: docker compose down -v
+
+  k8s-smoke:
+    name: Deploiement Minikube + Newman
+    needs: compose-smoke
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: medyagh/setup-minikube@latest
+        with:
+          cpus: 2
+          memory: 4096m
+      - name: Build dans le docker de minikube
+        run: |
+          eval $(minikube docker-env)
+          docker build -t medbook-api:v1 .
+      - name: kubectl apply
+        run: |
+          kubectl apply -f kubernetes/namespace.yaml
+          kubectl apply -f kubernetes/
+          kubectl -n medbook-ns rollout status statefulset/postgres --timeout=180s
+          kubectl -n medbook-ns rollout status deployment/medbook-api --timeout=300s
+          kubectl -n medbook-ns get all
+      - name: Newman contre le cluster
+        run: |
+          URL=$(minikube service medbook-api -n medbook-ns --url)
+          echo "API sur $URL"
+          curl -fs $URL/actuator/health
+          npx --yes newman@6 run postman/medbook.postman_collection.json --env-var baseUrl=$URL
+      - name: Diagnostic
+        if: failure()
+        run: |
+          kubectl -n medbook-ns get pods -o wide
+          kubectl -n medbook-ns describe pods
+          kubectl -n medbook-ns logs -l app=medbook-api --tail=100
