@@ -4,8 +4,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import ma.upf.info5.medbook.service.MedecinService;
+import ma.upf.info5.medbook.service.RendezVousService;
 import ma.upf.info5.medbook.web.dto.MedecinRequest;
 import ma.upf.info5.medbook.web.dto.MedecinResponse;
+import ma.upf.info5.medbook.web.dto.PlanningResponse;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -26,9 +30,11 @@ import java.util.List;
 public class MedecinController {
 
     private final MedecinService service;
+    private final RendezVousService rendezVousService;
 
-    public MedecinController(MedecinService service) {
+    public MedecinController(MedecinService service, RendezVousService rendezVousService) {
         this.service = service;
+        this.rendezVousService = rendezVousService;
     }
 
     @GetMapping
@@ -43,6 +49,12 @@ public class MedecinController {
         return service.trouver(id);
     }
 
+    @GetMapping("/{id}/planning")
+    @Operation(summary = "Planning journalier d'un praticien")
+    public PlanningResponse planning(@PathVariable Long id,
+                                     @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return rendezVousService.planning(id, date);
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
