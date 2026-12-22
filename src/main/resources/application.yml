@@ -21,6 +21,12 @@ server:
   port: 8080
   shutdown: graceful
 
+medbook:
+  horaires:
+    ouverture: "08:00"
+    fermeture: "18:00"
+    jours-fermes: SUNDAY
+
 management:
   endpoints:
     web:
@@ -42,3 +48,12 @@ info:
   app:
     name: MedBook
     version: '@project.version@'
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+logging:
+  level:
+    ma.upf.info5.medbook: INFO
