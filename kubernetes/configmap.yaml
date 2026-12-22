@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: medbook-config
+  namespace: medbook-ns
+data:
+  SPRING_PROFILES_ACTIVE: "k8s"
+  POSTGRES_DB: "medbook"
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/medbook"
+  LOGGING_LEVEL_MA_UPF_INFO5_MEDBOOK: "INFO"
+  JAVA_OPTS: "-XX:MaxRAMPercentage=75"
