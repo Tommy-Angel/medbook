@@ -48,3 +48,8 @@ info:
   app:
     name: MedBook
     version: '@project.version@'
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
