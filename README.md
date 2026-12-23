@@ -172,6 +172,8 @@ minikube service medbook-api -n medbook-ns --url
 | `deployment.yaml` | 2 réplicas, limites CPU/RAM, probes sur `/actuator/health/*` |
 | `service.yaml` | NodePort 30080 |
 
+Sous Windows, `demo_k8s.bat` enchaîne toutes les démos ci-dessous et garde la sortie dans `logs_demo/`.
+
 Démos :
 
 ```bash
@@ -191,7 +193,7 @@ Base64 n'est pas du chiffrement : n'importe qui avec `kubectl get secret -o yaml
 
 1. `unit-tests` : `mvn clean test`, Checkstyle, JUnit, JaCoCo (échec sous 70 %)
 2. `integration-tests` : tests `*IT` avec Testcontainers
-3. `docker` : build, scan Trivy (bloque sur CRITICAL, exceptions justifiees dans `.trivyignore`), push Docker Hub sur `main` et `develop`
+3. `docker` : build, scan Trivy (bloque sur CRITICAL, exceptions justifiees dans `.trivyignore`), push Docker Hub (tag du commit sur `develop` et `main`, tag de version et `latest` sur `main` seulement)
 4. `compose-smoke` : `docker compose up`, attente du health, collection Newman
 5. `k8s-smoke` : Minikube dans le runner, `minikube image load`, `kubectl apply`, Newman contre le NodePort
 
