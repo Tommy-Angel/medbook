@@ -148,6 +148,8 @@ docker compose up -d
 curl http://localhost:8080/api/patients   # les patients sont toujours la
 ```
 
+Sous Windows, `demo_compose.bat` rejoue cette démo de persistance puis deux pannes (mauvais mot de passe, port 8080 pris).
+
 Supervision : `docker compose --profile monitoring up -d`, Prometheus sur :9090 et Grafana sur :3000.
 
 ## Kubernetes (Minikube)
