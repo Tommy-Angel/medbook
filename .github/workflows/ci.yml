@@ -67,7 +67,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build image
-        run: docker build -t $IMAGE:${{ github.sha }} -t $IMAGE:latest .
+        run: |
+          VERSION=$(grep -A1 '<artifactId>medbook</artifactId>' pom.xml | sed -n 's:.*<version>\(.*\)</version>.*:\1:p')
+          test -n "$VERSION"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          docker build -t $IMAGE:${{ github.sha }} -t $IMAGE:$VERSION -t $IMAGE:latest .
       - name: Scan Trivy (bloque sur CRITICAL)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/.trivyignore:/.trivyignore:ro" \
@@ -83,7 +87,11 @@ jobs:
         if: env.PUBLIER == 'true'
         run: |
           docker push $IMAGE:${{ github.sha }}
-          docker push $IMAGE:latest
+          # tag de version et latest : uniquement depuis main (production)
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            docker push $IMAGE:$VERSION
+            docker push $IMAGE:latest
+          fi
 
   compose-smoke:
     name: Deploiement Docker Compose + Newman
