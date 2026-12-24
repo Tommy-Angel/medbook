@@ -150,7 +150,7 @@ curl http://localhost:8080/api/patients   # les patients sont toujours la
 
 Sous Windows, `demo_compose.bat` rejoue cette démo de persistance puis deux pannes (mauvais mot de passe, port 8080 pris).
 
-Supervision : `docker compose --profile monitoring up -d`, Prometheus sur :9090 et Grafana sur :3000.
+Supervision : `docker compose --profile monitoring up -d`, Prometheus sur :9090. Grafana est sur http://localhost:3000/d/medbook, la source de donnees et le tableau de bord sont charges automatiquement depuis `monitoring/grafana`.
 
 ## Kubernetes (Minikube)
 
@@ -181,7 +181,7 @@ Démos :
 ```bash
 kubectl -n medbook-ns scale deployment medbook-api --replicas=3
 kubectl -n medbook-ns delete pod postgres-0          # les donnees restent grace au PVC
-docker build -t medbook-api:v2 . && minikube image load medbook-api:v2
+docker build --build-arg APP_VERSION=2.0.0 -t medbook-api:v2 . && minikube image load medbook-api:v2
 kubectl -n medbook-ns set image deployment/medbook-api api=medbook-api:v2
 kubectl -n medbook-ns rollout status deployment/medbook-api
 kubectl -n medbook-ns rollout undo deployment/medbook-api

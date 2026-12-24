@@ -71,7 +71,7 @@ jobs:
           VERSION=$(grep -A1 '<artifactId>medbook</artifactId>' pom.xml | sed -n 's:.*<version>\(.*\)</version>.*:\1:p')
           test -n "$VERSION"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          docker build -t $IMAGE:${{ github.sha }} -t $IMAGE:$VERSION -t $IMAGE:latest .
+          docker build --build-arg APP_VERSION=$VERSION -t $IMAGE:${{ github.sha }} -t $IMAGE:$VERSION -t $IMAGE:latest .
       - name: Scan Trivy (bloque sur CRITICAL)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/.trivyignore:/.trivyignore:ro" \
@@ -116,6 +116,15 @@ jobs:
           npx --yes newman@6 run postman/medbook.postman_collection.json \
             -e postman/local.postman_environment.json \
             --reporters cli,junit --reporter-junit-export newman/compose.xml
+      - name: Supervision (cible Prometheus UP + tableau de bord Grafana)
+        run: |
+          docker compose --profile monitoring up -d
+          for i in $(seq 1 40); do
+            if curl -fs 'http://localhost:9090/api/v1/query?query=up%7Bjob%3D%22medbook-api%22%7D' | grep -q '"1"\]' \
+              && curl -fs http://localhost:3000/api/dashboards/uid/medbook | grep -q MedBook; then echo "Supervision OK"; exit 0; fi
+            sleep 3
+          done
+          exit 1
       - name: Logs en cas d'echec
         if: failure()
         run: docker compose logs
@@ -126,7 +135,7 @@ jobs:
           path: newman/
       - name: Arret
         if: always()
-        run: docker compose down -v
+        run: docker compose --profile monitoring down -v
 
   k8s-smoke:
     name: Deploiement Minikube + Newman

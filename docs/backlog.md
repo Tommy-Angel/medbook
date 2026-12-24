@@ -20,3 +20,4 @@ Tableau Trello : https://trello.com/b/26iOhVrN/medbook-projet-5-devops (colonnes
 | MED-14 | Pipeline complet (deploiement + Newman post-deploiement) | `feature/MED-11-docker`, `feature/MED-12-kubernetes` | S3 |
 | MED-15 | Publication de l'image sur Docker Hub avec tag de version | `feature/MED-15-docker-hub` | S3 |
 | MED-16 | Demos Kubernetes en local | `feature/MED-15-docker-hub` | S3 |
+| MED-18 | Version v2 visible, sonde pendant le rolling update, tableau de bord Grafana | `feature/MED-18-conformite-sujet` | S3 |
