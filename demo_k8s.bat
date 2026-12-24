@@ -41,22 +41,26 @@ kubectl -n %NS% exec postgres-0 -- sh -c "psql -U $POSTGRES_USER -d $POSTGRES_DB
 echo ##### 5. Rolling update vers v2 puis retour en v1
 docker build -q --build-arg APP_VERSION=2.0.0 -t medbook-api:v2 . || exit /b 1
 minikube image load medbook-api:v2
+rem l'API sort du Service pendant la coupure de la base : on attend qu'elle soit de nouveau prete
+ping -n 26 127.0.0.1 >nul
+kubectl -n %NS% wait --for=condition=Ready pod -l app=medbook-api --timeout=180s
 echo --- version avant
 kubectl -n %NS% exec postgres-0 -- wget -qO- http://medbook-api/actuator/info
 echo.
 echo --- une requete par seconde pendant la mise a jour (logs_demo\sonde.log)
-start "" /b kubectl -n %NS% exec postgres-0 -- sh -c "for i in $(seq 1 100); do wget -qO- -T 3 http://medbook-api/actuator/info || echo KO; echo; sleep 1; done" > logs_demo\sonde.log 2>&1
+start "" /b kubectl -n %NS% exec postgres-0 -- sh -c "for i in $(seq 1 100); do wget -qO- -T 3 http://medbook-api/actuator/info || echo KO; echo; sleep 1; done; echo FINI" > logs_demo\sonde.log 2>&1
 kubectl -n %NS% set image deployment/medbook-api api=medbook-api:v2
 kubectl -n %NS% rollout status deployment/medbook-api --timeout=300s
 kubectl -n %NS% get deployment medbook-api -o wide
 echo --- version apres
 kubectl -n %NS% exec postgres-0 -- wget -qO- http://medbook-api/actuator/info
 echo.
-ping -n 31 127.0.0.1 >nul
+:sonde
+findstr /c:"FINI" logs_demo\sonde.log >nul || (ping -n 4 127.0.0.1 >nul & goto sonde)
 echo --- sonde : reponses v1, reponses v2, echecs
-find /c "1.0.0" logs_demo\sonde.log
-find /c "2.0.0" logs_demo\sonde.log
-find /c "KO" logs_demo\sonde.log
+type logs_demo\sonde.log | find /c "1.0.0"
+type logs_demo\sonde.log | find /c "2.0.0"
+type logs_demo\sonde.log | find /c "KO"
 kubectl -n %NS% rollout undo deployment/medbook-api
 kubectl -n %NS% rollout status deployment/medbook-api --timeout=300s
 kubectl -n %NS% get deployment medbook-api -o wide
