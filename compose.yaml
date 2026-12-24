@@ -51,6 +51,13 @@ services:
   grafana:
     image: grafana/grafana:11.2.2
     profiles: ["monitoring"]
+    environment:
+      # lecture seule sans connexion, pour la demo locale
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
       - "3000:3000"
     networks:

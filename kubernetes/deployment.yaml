@@ -43,6 +43,11 @@ spec:
                 secretKeyRef:
                   name: medbook-secret
                   key: POSTGRES_PASSWORD
+          # laisse le temps au Service de retirer le pod avant l'arret (mise a jour sans coupure)
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
           resources:
             requests:
               cpu: 250m
