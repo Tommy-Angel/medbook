@@ -77,3 +77,11 @@ Correction : relance du job (`Re-run all jobs`). Le cache Maven de `setup-java` 
 Symptome : `failed to inspect pulled image moby/buildkit:buildx-stable-1: 404 page not found` apres `eval $(minikube docker-env)`.
 Cause : minikube 1.39 utilise containerd, `docker-env` est experimental avec ce runtime.
 Correction : construire sur le runner puis `minikube image load medbook-api:v1`.
+
+
+### INC-10 : Trivy bloque une image qui passait la veille
+
+Symptome : le job `docker` echoue sur `develop` avec CVE-2026-59313 (`spring-webmvc 6.1.14`), alors que le code de l'application n'a pas change.
+Cause : la base de vulnerabilites de Trivy est mise a jour en continu, la CVE y est apparue ou a change de severite entre deux executions.
+Analyse : la faille touche les flux Server-Sent Events du framework fonctionnel de Spring MVC. Une recherche dans `src/main` ne trouve ni `RouterFunction` ni SSE, MedBook n'est pas concerne.
+Correction : exception justifiee dans `.trivyignore`. La vraie correction serait de passer a Spring Boot 4.

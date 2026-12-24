@@ -4,3 +4,8 @@
 # La migration vers Boot 4 est planifiee hors du perimetre du projet.
 # Exposition limitee : API interne, pas d'acces public en dehors du cluster.
 CVE-2026-47884
+
+# spring-webmvc 6.1.x : corruption de flux SSE avec le framework fonctionnel (RouterFunction, ServerResponse.sse()).
+# MedBook n'utilise ni RouterFunction ni SSE, seulement des @RestController en JSON : non concerne.
+# Severite LOW selon Spring (https://spring.io/security/cve-2026-59313), 9.8 selon Trivy. Correctif libre en 7.0.9 seulement.
+CVE-2026-59313
