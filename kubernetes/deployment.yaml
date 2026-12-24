@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: api
-          # image construite localement : eval $(minikube docker-env) && docker build -t medbook-api:v1 .
+          # image construite localement puis chargee : docker build -t medbook-api:v1 . && minikube image load medbook-api:v1
           image: medbook-api:v1
           imagePullPolicy: IfNotPresent
           ports:
