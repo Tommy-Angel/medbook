@@ -55,6 +55,20 @@ function trier(medecins) {
     || a.nom.localeCompare(b.nom, 'fr'));
 }
 
+/** Toutes les 5 secondes, l'agenda reprend les reservations faites ailleurs, par exemple sur le site des patients. */
+setInterval(async () => {
+  if (!racine?.isConnected || !racine.classList.contains('page-agenda') || document.hidden || etat.panneau
+    || document.body.classList.contains('glisse')) return;
+  const date = iso(etat.jour);
+  const liste = await api.rendezVous({ date }).catch(() => null);
+  if (!liste || etat.panneau || date !== iso(etat.jour) || JSON.stringify(liste) === JSON.stringify(etat.rdv)) return;
+  const connus = new Set(etat.rdv.map((r) => r.id));
+  const ajouts = liste.filter((r) => !connus.has(r.id) && occupe(r));
+  await charger();
+  ajouts.forEach((r) => racine.querySelector(`.rdv[data-id="${r.id}"]`)?.classList.add('nouveau'));
+  if (ajouts.length) annoncer(`Nouveau rendez-vous : ${ajouts[0].patient}, ${heure(minutes(ajouts[0].dateHeure))}`);
+}, 5000);
+
 async function charger() {
   const lundi = plusJours(etat.jour, -((etat.jour.getDay() + 6) % 7));
   const jours = Array.from({ length: 6 }, (_, i) => iso(plusJours(lundi, i)));

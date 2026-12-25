@@ -118,7 +118,9 @@ jobs:
             --reporters cli,junit --reporter-junit-export newman/compose.xml
       - name: Interface web
         run: |
-          curl -fs http://localhost:8080/ | grep -q 'MedBook, agenda du cabinet'
+          curl -fs http://localhost:8080/ | grep -q 'MedBook, prendre rendez-vous'
+          curl -fs http://localhost:8080/cabinet.html | grep -q 'MedBook, agenda du cabinet'
+          curl -fs http://localhost:8080/js/patient.js > /dev/null
           curl -fs http://localhost:8080/js/agenda.js > /dev/null
           curl -fs http://localhost:8080/css/medbook.css > /dev/null
       - name: Donnees de demonstration

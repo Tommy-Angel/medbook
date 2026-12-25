@@ -57,6 +57,8 @@ button { cursor: pointer; }
 .bouton:disabled { opacity: .55; cursor: progress; }
 .lien { border: 0; padding: 4px; background: none; color: var(--cobalt); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
+.barre nav .sortie { margin-left: 12px; font-weight: 500; }
+
 /* agenda */
 .agenda { display: grid; grid-template-columns: minmax(0, 1fr); min-height: calc(100vh - 64px); }
 .agenda.avec-panneau, .annuaire.avec-panneau { grid-template-columns: minmax(0, 1fr) 384px; }

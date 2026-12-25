@@ -16,8 +16,11 @@ echo Attente que l'API reponde...
 :health
 curl -s http://localhost:8080/actuator/health | findstr UP >nul || (timeout /t 3 /nobreak >nul & goto health)
 echo.
-echo MedBook tourne : http://localhost:8080/  (documentation : /swagger-ui.html)
+echo Site des patients : http://localhost:8080/
+echo Espace cabinet    : http://localhost:8080/cabinet.html
+echo Swagger           : http://localhost:8080/swagger-ui.html
 echo Tableau de bord : http://localhost:3000/d/medbook
 docker compose ps
+start http://localhost:8080/cabinet.html
 start http://localhost:8080/
 pause
