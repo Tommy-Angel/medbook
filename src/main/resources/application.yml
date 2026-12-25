@@ -47,7 +47,8 @@ management:
 info:
   app:
     name: MedBook
-    version: '@project.version@'
+    # APP_VERSION est fixe au build de l'image (docker build --build-arg APP_VERSION=...)
+    version: '${APP_VERSION:@project.version@}'
 
 springdoc:
   swagger-ui:

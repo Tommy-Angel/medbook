@@ -20,6 +20,10 @@ RUN addgroup -S medbook && adduser -S medbook -G medbook \
 COPY --from=build /app/target/medbook.jar app.jar
 USER medbook
 
+# version affichee par /actuator/info, permet de distinguer v1 et v2 pendant un rolling update
+ARG APP_VERSION=1.0.0
+ENV APP_VERSION=$APP_VERSION
+
 EXPOSE 8080
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=75"
 
