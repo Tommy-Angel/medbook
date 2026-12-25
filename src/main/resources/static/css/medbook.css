@@ -6,6 +6,7 @@
 @font-face { font-family: "Reem Kufi"; src: url("../fonts/reem-kufi.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 
 :root {
+  color-scheme: only light;
   --cobalt: #1b3a93;
   --cobalt-nuit: #142b70;
   --cobalt-clair: #dfe6f7;
