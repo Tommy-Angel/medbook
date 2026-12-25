@@ -6,12 +6,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 /** Insere quelques specialites au premier demarrage (base vide). */
 @Component
+@Order(1)
 @Profile("!test")
 public class DonneesInitiales implements CommandLineRunner {
 
