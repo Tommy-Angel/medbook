@@ -86,7 +86,48 @@ function accueil() {
           el('b', {}, nomSpecialite(s)),
           el('span', {}, p ? `Libre ${quand(p.date, p.debut)}` : 'Complet cette semaine')));
       }))),
+    equipeMedicale(), visite(), questions(),
+    el('section', { class: 'final' },
+      el('h2', {}, 'Choisissez votre horaire'),
+      el('a', { class: 'bouton grand', href: '#reserver' }, 'Prendre rendez-vous')),
     pied());
+}
+
+/** Les medecins du cabinet, avec leur premier creneau libre. */
+function equipeMedicale() {
+  return el('section', { class: 'equipe' },
+    el('h2', {}, 'Les médecins du cabinet'),
+    el('ul', {}, medecins.map((m) => {
+      const p = prochain([m]);
+      return el('li', {}, el('a', { href: `#reserver/${m.specialite.code}` },
+        el('i', { class: `portrait ${couleur(m.specialite.code)}`, 'aria-hidden': 'true' }, `${m.prenom[0]}${m.nom[0]}`),
+        el('b', {}, nomMedecin(m)),
+        el('span', {}, nomSpecialite(m.specialite)),
+        el('span', { class: 'libre' }, p ? `Libre ${quand(p.date, p.debut)}` : 'Complet cette semaine')));
+    })));
+}
+
+function visite() {
+  const etapes = [
+    ['Vous choisissez', 'Une spécialité, un médecin, un horaire. Seuls les créneaux libres sont affichés.'],
+    ['Vous confirmez', "Votre CIN et votre date de naissance suffisent. À la première visite, on vous demande aussi votre nom et votre email."],
+    ['Vous venez', 'Le cabinet voit votre rendez-vous tout de suite. La consultation dure 30 minutes.'],
+  ];
+  return el('section', { class: 'visite' },
+    el('h2', {}, 'Réserver prend une minute'),
+    el('ol', {}, etapes.map(([titre, texte]) => el('li', {}, el('h3', {}, titre), el('p', {}, texte)))));
+}
+
+function questions() {
+  const liste = [
+    ['Faut-il créer un compte ?', 'Non. Le cabinet vous reconnaît avec votre CIN et votre date de naissance.'],
+    ['Comment annuler ?', 'Ouvrez « Mes rendez-vous », puis « Annuler ». Le créneau est rendu à un autre patient.'],
+    ['Et si mon horaire est pris entre-temps ?', 'Le site vous le dit tout de suite et vous propose les autres horaires.'],
+    ['Quels sont les jours ouverts ?', 'Du lundi au samedi, de 8 h à 18 h. Le cabinet est fermé le dimanche.'],
+  ];
+  return el('section', { class: 'questions' },
+    el('h2', {}, 'Avant de venir'),
+    el('div', {}, liste.map(([q, rep]) => el('details', {}, el('summary', {}, q), el('p', {}, rep)))));
 }
 
 function pied() {

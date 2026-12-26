@@ -68,7 +68,45 @@
 .mes-rdv .bouton { margin-top: 12px; } .mes-rdv li .bouton { margin: 0; }
 .parcours > form { max-width: 640px; }
 
+/* suite de l'accueil */
+.haut { position: sticky; top: 0; z-index: 5; background: var(--blanc); }
+.haut nav { align-items: center; }
+.haut nav a.bouton { color: var(--blanc); padding: 0 22px; }
+.haut nav a.bouton:hover { text-decoration: none; }
+.equipe h2, .visite h2, .questions h2, .final h2 { font-size: clamp(32px, 3.2vw, 46px); color: var(--cobalt); }
+.equipe { padding: 110px clamp(20px, 5vw, 80px); background: var(--glacure); }
+.equipe ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 64px 24px; margin-top: 64px; }
+.equipe li { flex: 0 1 280px; }
+.equipe li a { display: grid; justify-items: center; gap: 5px; color: inherit; text-decoration: none; text-align: center; }
+.equipe li b { margin-top: 16px; font: 500 24px/1.2 "Reem Kufi", sans-serif; word-spacing: .14em; }
+.equipe li a:hover b { color: var(--cobalt); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.equipe li span { color: var(--gris); }
+.equipe li .libre { color: var(--cuivre); font-weight: 600; }
+.portrait { display: grid; place-items: center; width: 148px; aspect-ratio: 1; font: 500 42px/1 "Reem Kufi", sans-serif; color: var(--blanc); clip-path: polygon(100.0% 50.0%, 85.3% 64.6%, 85.4% 85.4%, 64.6% 85.3%, 50.0% 100.0%, 35.4% 85.3%, 14.6% 85.4%, 14.7% 64.6%, 0.0% 50.0%, 14.7% 35.4%, 14.6% 14.6%, 35.4% 14.7%, 50.0% 0.0%, 64.6% 14.7%, 85.4% 14.6%, 85.3% 35.4%); }
+.portrait.cobalt { background: var(--cobalt); } .portrait.grenade { background: var(--grenade); } .portrait.cuivre { background: var(--cuivre); }
+.portrait.turquoise { background: var(--turquoise); } .portrait.safran { background: var(--safran); color: var(--manganese); }
+.visite { padding: 120px clamp(20px, 5vw, 80px); }
+.visite ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px clamp(32px, 5vw, 80px); margin: 56px 0 0; padding: 0; list-style: none; }
+.visite li { padding-top: 26px; border-top: 3px solid var(--cobalt); }
+.visite h3 { font: 500 28px/1.2 "Reem Kufi", sans-serif; word-spacing: .14em; margin: 0 0 12px; }
+.visite li p { color: var(--gris); line-height: 1.55; font-size: 18px; }
+.questions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 40px clamp(32px, 6vw, 110px); padding: 0 clamp(20px, 5vw, 80px) 120px; }
+.questions details { border-top: 1px solid var(--trait); }
+.questions details:last-child { border-bottom: 1px solid var(--trait); }
+.questions summary { padding: 26px 0; font-size: 20px; font-weight: 600; cursor: pointer; }
+.questions summary:hover { color: var(--cobalt); }
+.questions details p { padding: 0 0 28px 20px; max-width: 34em; color: var(--gris); line-height: 1.55; font-size: 18px; }
+.final { display: grid; justify-items: center; gap: 36px; padding: 120px 24px; text-align: center; background: var(--safran); }
+.final h2 { max-width: 15em; }
+.final .bouton { background: var(--cobalt); border-color: var(--cobalt); color: var(--blanc); }
+.final .bouton:hover { background: var(--cobalt-nuit, #142b70); }
+
 @media (max-width: 860px) {
+  .haut nav a.bouton { display: none; }
+  .equipe, .visite, .final { padding-top: 72px; padding-bottom: 72px; } .questions { padding-bottom: 72px; }
+  .visite ol, .questions { grid-template-columns: 1fr; }
+  .equipe ul { gap: 44px 12px; margin-top: 44px; } .equipe li { flex-basis: calc(50% - 6px); }
+  .portrait { width: 112px; font-size: 32px; } .equipe li b { font-size: 20px; } .equipe li span { font-size: 15px; }
   .haut { height: 70px; } .haut .marque { font-size: 24px; } .haut nav { gap: 18px; font-size: 15px; }
   .accroche, .specialites, .coordonnees { grid-template-columns: 1fr; }
   .accroche-texte { padding-top: 40px; padding-bottom: 44px; gap: 22px; }
@@ -78,4 +116,4 @@
   .specialites li span, .grands-choix span { grid-column: 2; }
   .recap { order: -1; }
 }
-@media (max-width: 480px) { .haut nav a:last-child { display: none; } .billet .recap-heure { font-size: 60px; } .billet { padding: 32px 40px; } .site .deux { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .haut nav a[href="cabinet.html"] { display: none; } .billet .recap-heure { font-size: 60px; } .billet { padding: 32px 40px; } .site .deux { grid-template-columns: 1fr; } }
