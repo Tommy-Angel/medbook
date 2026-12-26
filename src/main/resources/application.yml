@@ -22,6 +22,8 @@ server:
   shutdown: graceful
 
 medbook:
+  # cabinet fictif pour les demonstrations (voir DonneesDemo)
+  demo: ${MEDBOOK_DEMO:false}
   horaires:
     ouverture: "08:00"
     fermeture: "18:00"

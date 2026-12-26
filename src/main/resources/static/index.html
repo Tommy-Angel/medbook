@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MedBook, prendre rendez-vous chez un médecin</title>
+  <meta name="description" content="Réservez un rendez-vous au cabinet MedBook, à Fès.">
+  <meta name="color-scheme" content="only light">
+  <!-- empeche l'extension Dark Reader de repeindre le site -->
+  <meta name="darkreader-lock">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/reem-kufi.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/medbook.css">
+  <link rel="stylesheet" href="css/patient.css">
+</head>
+<body class="site">
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="haut">
+    <a class="marque" href="#accueil" aria-label="MedBook, accueil">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1l5.6 5.4h7.8v7.8L39 20l-5.6 5.6v7.8h-7.8L20 39l-5.6-5.6H6.6v-7.8L1 20l5.6-5.8V6.4h7.8z"/><path class="croix" d="M17.4 12h5.2v5.4H28v5.2h-5.4V28h-5.2v-5.4H12v-5.2h5.4z"/></svg>
+      MedBook
+    </a>
+    <nav aria-label="Navigation principale">
+      <a href="#mes-rendez-vous">Mes rendez-vous</a>
+      <a href="cabinet.html">Espace cabinet</a>
+      <a class="bouton plein" href="#reserver">Prendre rendez-vous</a>
+    </nav>
+  </header>
+  <main id="contenu" tabindex="-1"></main>
+  <div id="annonces" class="annonces" role="status" aria-live="polite"></div>
+  <script type="module" src="js/patient.js"></script>
+</body>
+</html>

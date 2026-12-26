@@ -68,6 +68,22 @@ erDiagram
 - Un rendez-vous annulé libère son créneau.
 - Email et CIN uniques pour les patients, email unique pour les médecins, code unique pour les spécialités.
 
+## Interface web
+
+Deux côtés, servis par Spring Boot depuis `src/main/resources/static`, en HTML, CSS et JavaScript sans framework :
+
+- http://localhost:8080/ : site des patients. Spécialité, horaire libre, coordonnées, puis suivi et annulation de ses rendez-vous.
+- http://localhost:8080/cabinet.html : agenda du cabinet, médecins, patients. Il se met à jour toutes les 5 secondes, une réservation faite par un patient y apparaît toute seule.
+
+L'interface n'a aucune règle métier à elle, elle appelle la même API que Swagger et affiche ses refus. Limite connue : il n'y a pas de connexion, le patient est reconnu par son CIN et sa date de naissance.
+
+- Un clic sur un espace libre réserve, un glisser-déposer reporte le rendez-vous.
+- La frise du haut a une colonne par quart d'heure : une étoile s'allume, dans la couleur de la spécialité, pour chaque médecin occupé.
+- Couleurs et motif repris des émaux et du zellige de Fès.
+- `MEDBOOK_DEMO=true` remplit un cabinet fictif pour les démonstrations (`DonneesDemo`).
+
+Polices Reem Kufi et Hanken Grotesk, licence OFL, copiées dans `static/fonts`.
+
 ## Endpoints principaux
 
 Documentation interactive : http://localhost:8080/swagger-ui.html
